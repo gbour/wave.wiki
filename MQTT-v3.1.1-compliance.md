@@ -56,3 +56,10 @@ If no keepalive is set at connection (0 value), a default **300** seconds keepal
 client-id is not bounded (min length of 0, and max length relative to max string/packet size).
 client-id can contains any utf-8 character.
 
+**[DONE]**
+> **[MQTT-3.1.3-6]**
+> A Server MAY allow a Client to supply a ClientId that has a length of zero bytes. However if it does so the Server MUST treat this as a special case and assign a unique ClientId to that Client. It MUST then process the CONNECT packet as if the Client had provided that unique ClientId.
+
+if client connects with 0-bytes ClientId, the broker autogenerates a unique ClientId: "auto-" + uuid()
+
+

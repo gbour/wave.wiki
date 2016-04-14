@@ -1,3 +1,7 @@
+legend:
+* DONE: compliance point is implemented and tested
+* CLIENT: point must be implemented on client side
+* NOT COMPLIANT: point is implemented, but not strictly following the norm (usually is less strict) 
 
 **[DONE]**
 > **[MQTT-3.1.0-1]**

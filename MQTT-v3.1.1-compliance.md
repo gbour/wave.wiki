@@ -21,6 +21,19 @@ See 1.5.3-1
 
 Nothing done
 
+**[DONE]**
+> **[MQTT-2.2.2-1]**
+> Where a flag bit is marked as “Reserved” in Table 2.2 - Flag Bits, it is reserved for future use and MUST be set to the value listed in that table.
+
+Flags are checked in mqtt_msg:checkflags(MQTTVerb, Flags).
+
+**[DONE]**
+> **[MQTT-2.2.2-2]**
+> If invalid flags are received, the receiver MUST close the Network Connection.
+
+checkflags() throws exception is not valid, and client connection is closed
+
+**[DONE]**
 > **[MQTT-3.1.0-1]**
 >  After a Network Connection is established by a Client to a Server, the first Packet sent from the Client to the Server MUST be a CONNECT Packet.
 

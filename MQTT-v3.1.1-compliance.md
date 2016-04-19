@@ -4,12 +4,29 @@ legend:
 * NOT COMPLIANT: point is implemented, but not strictly following the norm (usually is less strict) 
 
 **[DONE]**
+> **[MQTT-1.5.3-1]**
+> The character data in a UTF-8 encoded string MUST be well-formed UTF-8 as defined by the Unicode specification [Unicode] and restated in RFC 3629 [RFC3629]. In particular this data MUST NOT include encodings of code points between U+D800 and U+DFFF. If a Server or Client receives a Control Packet containing ill-formed UTF-8 it MUST close the Network Connection.
+
+Utf8 is transparently supported. wave_utf8:validate() checks binary string is valid utf8 string (excluding controle characters and special utf8 ranges)
+
+**[DONE]**
+> **[MQTT-1.5.3-2]**
+> A UTF-8 encoded string MUST NOT include an encoding of the null character U+0000. If a receiver (Server or Client) receives a Control Packet containing U+0000 it MUST close the Network Connection.
+
+See 1.5.3-1
+
+**[DONE]**
+> **[MQTT-1.5.3-3]**
+> A UTF-8 encoded sequence 0xEF 0xBB 0xBF is always to be interpreted to mean U+FEFF ("ZERO WIDTH NO-BREAK SPACE") wherever it appears in a string and MUST NOT be skipped over or stripped off by a packet receiver.
+
+Nothing done
+
 > **[MQTT-3.1.0-1]**
 >  After a Network Connection is established by a Client to a Server, the first Packet sent from the Client to the Server MUST be a CONNECT Packet.
 
 Client is immediately disconnected if 1st packet is not a CONNECT
 
-**[DONE**
+**[DONE]**
 > **[MQTT-3.1.0-2]**
 > The Server MUST process a second CONNECT Packet sent from a Client as a protocol violation and disconnect the Client.
 

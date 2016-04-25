@@ -129,24 +129,22 @@ If CONNECT reserved flag is not set to 0, client is immediately disconnected
 
 **CleanSession** flag not implemented yet
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-8]**
 > If the Will Flag is set to 1 this indicates that, if the Connect request is accepted, a Will Message MUST be stored on the Server and associated with the Network Connection. The Will Message MUST be published when the Network Connection is subsequently closed unless the Will Message has been deleted by the Server on receipt of a DISCONNECT Packet.
-
-**Will** flag not implemented yet
 
 **[TODO]**
 > **[MQTT-3.1.2-9]**
 > If the Will Flag is set to 1, the Will QoS and Will Retain fields in the Connect Flags will be used by the Server, and the Will Topic and Will Message fields MUST be present in the payload.
 
-
-**Will** flag not implemented yet
+**RETAIN** flag not implemented yet
 
 **[TODO]**
 > **[MQTT-3.1.2-10]**
 > The Will Message MUST be removed from the stored Session state in the Server once it has been published or the Server has received a DISCONNECT packet from the Client.
 
-**Will** flag not implemented yet
+**Will** flag not implemented yet.  
+No persistent session state currently.
 
 **[TODO]**
 > **[MQTT-3.1.2-11]**
@@ -154,11 +152,9 @@ If CONNECT reserved flag is not set to 0, client is immediately disconnected
 
 **Will** flag not implemented yet
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-12]**
 > If the Will Flag is set to 0, a Will Message MUST NOT be published when this Network Connection ends.
-
-**Will** flag not implemented yet
 
 **[TODO]**
 > **[MQTT-3.1.2-13]**
@@ -596,11 +592,9 @@ Done with checkflags() in mqtt_msg.erl
 
 The broker is closing connection after receiving DISCONNECT
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.14.4-3]**
 > On receipt of DISCONNECT the Server MUST discard any Will Message associated with the current connection without publishing it, as described in Section 3.1.2.5.
-
-**Will** flag not implemented yet
 
 **[TODO]**
 > **[MQTT-4.1.0-1]**

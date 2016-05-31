@@ -54,7 +54,7 @@ If identifier is missing or 0, connection is closed
 > **[MQTT-2.3.1-4]**
 > The same conditions [MQTT-2.3.1-3] apply to a Server when it sends a PUBLISH with QoS >0.
 
-**CleanSession** flag not implemented yet
+Currently no resend strategy is implemented (unacked inflight messages are not republished when client reconnects and CleanSession is unset)
 
 **[NOT TESTED]**
 > **[MQTT-2.3.1-5]**
@@ -109,82 +109,71 @@ If CONNECT reserved flag is not set to 0, client is immediately disconnected
 > **[MQTT-3.1.2-4]**
 > If CleanSession is set to 0, the Server MUST resume communications with the Client based on state from the current Session (as identified by the Client identifier). If there is no Session associated with the Client identifier the Server MUST create a new Session. The Client and Server MUST store the Session after the Client and Server are disconnected.
 
-**CleanSession** flag not implemented yet
+Restore of subscription is implemented.  
+Storing and reemitting inflight messages not done yet.
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-5]**
 > After the disconnection of a Session that had CleanSession set to 0, the Server MUST store further QoS 1 and QoS 2 messages that match any subscriptions that the client had at the time of disconnection as part of the Session state.
 
-**CleanSession** flag not implemented yet
+Broker is storing qos 0 messages also.
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-6]**
 > If CleanSession is set to 1, the Client and Server MUST discard any previous Session and start a new one. This Session lasts as long as the Network Connection. State data associated with this Session MUST NOT be reused in any subsequent Session.
 
-**CleanSession** flag not implemented yet
+Stored subscriptions & messages are dropped.  
 
-**[TODO]**
+**[NOT TESTED]**
 > **[MQTT-3.1.2.7]**
 > Retained messages do not form part of the Session state in the Server, they MUST NOT be deleted when the Session ends.
 
-**CleanSession** flag not implemented yet
+Needs to add unittest
 
 **[DONE]**
 > **[MQTT-3.1.2-8]**
 > If the Will Flag is set to 1 this indicates that, if the Connect request is accepted, a Will Message MUST be stored on the Server and associated with the Network Connection. The Will Message MUST be published when the Network Connection is subsequently closed unless the Will Message has been deleted by the Server on receipt of a DISCONNECT Packet.
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-9]**
 > If the Will Flag is set to 1, the Will QoS and Will Retain fields in the Connect Flags will be used by the Server, and the Will Topic and Will Message fields MUST be present in the payload.
 
-**RETAIN** flag not implemented yet
-
-**[TODO]**
+**[NOT TESTED]**
 > **[MQTT-3.1.2-10]**
 > The Will Message MUST be removed from the stored Session state in the Server once it has been published or the Server has received a DISCONNECT packet from the Client.
 
-**Will** flag not implemented yet.  
-No persistent session state currently.
+Implemented, but not tested (needs CleanSession to do so)
+How to test: a client connecting AFTER will-client has disconnected MUST NOT receive will message
 
-**[TODO]**
+**[NOT COMPLIANT]**
 > **[MQTT-3.1.2-11]**
 > If the Will Flag is set to 0 the Will QoS and Will Retain fields in the Connect Flags MUST be set to zero and the Will Topic and Will Message fields MUST NOT be present in the payload.
 
-**Will** flag not implemented yet
+Will Topic and Message absence is not checked when Will flag not set
 
 **[DONE]**
 > **[MQTT-3.1.2-12]**
 > If the Will Flag is set to 0, a Will Message MUST NOT be published when this Network Connection ends.
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-13]**
 > If the Will Flag is set to 0, then the Will QoS MUST be set to 0 (0x00).
 
-**Will** flag not implemented yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-14]**
 > If the Will Flag is set to 1, the value of Will QoS can be 0 (0x00), 1 (0x01), or 2 (0x02). It MUST NOT be 3 (0x03).
 
-**Will** flag not implemented yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-15]**
 > If the Will Flag is set to 0, then the Will Retain Flag MUST be set to 0.
 
-**Will** flag not implemented yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-16]**
 > If the Will Flag is set to 1 and If Will Retain is set to 0, the Server MUST publish the Will Message as a non-retained message.
 
-**Will** flag not implemented yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.2-17]**
 > If the Will Flag is set to 1 and If Will Retain is set to 1, the Server MUST publish the Will Message as a retained message.
-
-**Will** flag not implemented yet
 
 **[TODO]**
 > **[MQTT-3.1.2-18]**
@@ -237,7 +226,7 @@ The broker verifies CliendId uniqueness at client CONNECT.
 > **[MQTT-3.1.3-3]**
 > The Client Identifier (ClientId) MUST be present and MUST be the first field in the CONNECT packet payload.
 
-*If ClientId is absent or empty string, the broker automatically generates a unique ClientId as "auto-" + uuid()*
+If ClientID is absent (or empty) and CleanSession flag is set, connection is rejected. Else it is accepted
 
 **[NOT TESTED]**
 > **[MQTT-3.1.3-4]**
@@ -256,17 +245,13 @@ client-id can contains any utf-8 character.
 
 if client connects with 0-bytes ClientId, the broker autogenerates a unique ClientId: "auto-" + uuid()
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.3-7]**
 > If the Client supplies a zero-byte ClientId, the Client MUST also set CleanSession to 1.
 
-**CleanSession** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.1.3-8]**
 > If the Client supplies a zero-byte ClientId with CleanSession set to 0, the Server MUST respond to the CONNECT Packet with a CONNACK return code 0x02 (Identifier rejected) and then close the Network Connection.
-
-**CleanSession** flag not supported yet
 
 **[DONE]**
 > **[MQTT-3.1.3-9]**
@@ -296,7 +281,7 @@ see [MQTT-3.1.3-2] and [MQTT-3.1.3-9]
 > **[MQTT-3.1.4-3]**
 > If CONNECT validation is successful the Server MUST perform the processing of CleanSession that is described in section 3.1.2.4.
 
-**CleanSession** flag not supported yet
+**CleanSession** partially implemented (inflight messages with QoS > 0 are not store & reemitted when client reconnects)
 
 **[DONE]**
 > **[MQTT-3.1.4-4]**
@@ -313,31 +298,27 @@ If broker rejects CONNECT message, it close the connection right after sending b
 > The first packet sent from the Server to the Client MUST be a CONNACK Packet.
 
 CONNACK is sent right back as CONNECT response
+NOTE: may not we always true with persistent session:  
+stored messages reemission is done asynchronously in mqtt_offline:release(), so it should append after
+CONNACK being sent, but it is not 100% sure
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.2.2-1]**
 > If the Server accepts a connection with CleanSession set to 1, the Server MUST set Session Present to 0 in the CONNACK packet in addition to setting a zero return code in the CONNACK packet.
 
-**CleanSession** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.2.2-2]**
 > If the Server accepts a connection with CleanSession set to 0, the value set in Session Present depends on whether the Server already has stored Session state for the supplied client ID. If the Server has stored Session state, it MUST set Session Present to 1 in the CONNACK packet.
 
-**CleanSession** flag not supported yet
+If CleanSession is 0 and no session is present, CONNACK Session Present is set to 0
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.2.2-3]**
 > If the Server does not have stored Session state, it MUST set Session Present to 0 in the CONNACK packet. This is in addition to setting a zero return code in the CONNACK packet.
 
-**CleanSession** flag not supported yet.  
-For now, CONNACK "Session Present" flag is always set to 0
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.2.2-4]**
 > If a server sends a CONNACK packet containing a non-zero return code it MUST set Session Present to 0.
-
-see [MQTT-3.2.2-3]
 
 **[DONE]**
 > **[MQTT-3.2.2-5]**
@@ -351,79 +332,64 @@ see [MQTT-3.1.4-5]
 
 Not used currently
 
-**[TODO]**
+**[NOT IMPL]**
 > **[MQTT-3.3.1-1]**
 > The DUP flag MUST be set to 1 by the Client or Server when it attempts to re-deliver a PUBLISH Packet.
 
-**DUP** flag not supported yet
+Broker currently NEVER retransmit outgoing PUBLISH packets.
  
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-2]**
 > The DUP flag MUST be set to 0 for all QoS 0 messages.
  
-**DUP** flag not supported yet
- 
-**[TODO]**
+**[NOT IMPL]**
 > **[MQTT-3.3.1-3]**
 > The value of the DUP flag from an incoming PUBLISH packet is not propagated when the PUBLISH Packet is sent to subscribers by the Server.  
 > The DUP flag in the outgoing PUBLISH packet is set independently to the incoming PUBLISH packet, its value MUST be determined solely by whether the outgoing PUBLISH packet is a retransmission.
 
-**DUP** flag not supported yet
+Incoming DUP flag is not propagated in outgoing PUBLISH packets.  
+Broker currently NEVER retransmit outgoing PUBLISH packets.
  
 **[DONE]**
 > **[MQTT-3.3.1-4]**
 > A PUBLISH Packet MUST NOT have both QoS bits set to 1. If a Server or Client receives a PUBLISH Packet which has both QoS bits set to 1 it MUST close the Network Connection.
 
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-5]**
 > If the RETAIN flag is set to 1, in a PUBLISH Packet sent by a Client to a Server, the Server MUST store the Application Message and its QoS, so that it can be delivered to future subscribers whose subscriptions match its topic name.
 
-**RETAIN** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-6]**
 > When a new subscription is established, the last retained message, if any, on each matching topic name MUST be sent to the subscriber.
 
-**RETAIN** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-7]**
 > If the Server receives a QoS 0 message with the RETAIN flag set to 1 it MUST discard any message previously retained for that topic.  
 > It SHOULD store the new QoS 0 message as the new retained message for that topic, but MAY choose to discard it at any time - if this happens there will be no retained message for that topic.
 
-**RETAIN** flag not supported yet
+qos 0 retained message is handled the same way as qos 1 and 2 messages (eg stored in redis database)
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-8]**
 > When sending a PUBLISH Packet to a Client the Server MUST set the RETAIN flag to 1 if a message is sent as a result of a new subscription being made by a Client.
 
-**RETAIN** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-9]**
 > It MUST set the RETAIN flag to 0 when a PUBLISH Packet is sent to a Client because it matches an established subscription regardless of how the flag was set in the message it received.
 
-**RETAIN** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-10]**
 > A PUBLISH Packet with a RETAIN flag set to 1 and a payload containing zero bytes will be processed as normal by the Server and sent to Clients with a subscription matching the topic name.  
 > Additionally any existing retained message with the same topic name MUST be removed and any future subscribers for the topic will not receive a retained message.
-  
-**RETAIN** flag not supported yet
-
-**[TODO]**
+ 
+**[DONE]**
 > **[MQTT-3.3.1-11]**
 > A zero byte retained message MUST NOT be stored as a retained message on the Server.
 
-**RETAIN** flag not supported yet
-
-**[TODO]**
+**[DONE]**
 > **[MQTT-3.3.1-12]**
 > If the RETAIN flag is 0, in a PUBLISH Packet sent by a Client to a Server, the Server MUST NOT store the message and MUST NOT remove or replace any existing retained message.
-
-**RETAIN** flag not supported yet
 
 **[TODO]**
 > **[MQTT-3.3.2-1]**
@@ -596,17 +562,19 @@ The broker is closing connection after receiving DISCONNECT
 > **[MQTT-3.14.4-3]**
 > On receipt of DISCONNECT the Server MUST discard any Will Message associated with the current connection without publishing it, as described in Section 3.1.2.5.
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-4.1.0-1]**
 > The Client and Server MUST store Session state for the entire duration of the Session.
 
-**CleanSession** flag not supported yet.
+client session is represented on server-side by an mqtt_session gen_fsm instance:
+* created when client connection is accepted
+* destroyed on CONNECT rejected, protocol error or DISCONNECT received
 
-**[TODO]**
+**[DONE]**
 > **[MQTT-4.1.0-2]**
 > A Session MUST last at least as long it has an active Network Connection.
 
-**CleanSession** flag not supported yet.  
+Session is close when client disconnects (or timeout).
 
 **[TODO]**
 > **[MQTT-4.3.1-1]**
@@ -626,12 +594,12 @@ Message is considered unacknowleged until PUBACK has been received from the Clie
 **BUT** message is lost when client disconnects OR broker is restarted.  
 **CleanSession** flag not supported yet.
 
-**[TODO]**
+**[NOT COMPLIANT]**
 > **[MQTT-4.3.2-2]**
 > In the QoS 1 delivery protocol, the Receiver MUST respond with a PUBACK Packet containing the Packet Identifier from the incoming PUBLISH Packet, having accepted ownership of the Application Message.  
 > After it has sent a PUBACK Packet the Receiver MUST treat any incoming PUBLISH packet that contains the same Packet Identifier as being a new publication, irrespective of the setting of its DUP flag.  
 
-**DUP** flag not supported yet.
+PUBACK message is sent once PUBLISH has been completely delivered (and so acked) to subscribers
 
 **[TODO]**
 > **[MQTT-4.3.3-1]**
